@@ -1,21 +1,15 @@
-## Day 1 — E-puck square movement
+## Run the Day 1 demo
 
-- Created a Webots world with an arena and an e-puck.
-- Connected a Python controller and configured Webots' Python path.
-- Implemented forward movement, turning, and automatic stopping.
-- Repeated four movement cycles to drive an approximate square.
-- Verified visually that the robot completes four sides and stops
-  after approximately 21 simulation seconds.
+1. Install Webots R2027a and Python 3.
+2. Download this repository using Code → Download ZIP, then extract it.
+3. Keep the worlds and controllers folders together.
+4. In Webots, open worlds/epuck_square.wbt.
+5. In Webots Preferences, set Python command to your Python executable
+   if Webots cannot find Python.
+6. Press Play.
 
-Settings:
-- Wheel speed magnitude: 1.0 rad/s
-- Forward duration per side: 3.0 seconds
-- Turn duration: 2.25 seconds
+The e-puck drives an approximate square and stops after about
+21 simulation seconds. Reload the world before repeating the demo.
 
-Observed result from one run:
-- Final position approximately 4.1 mm from the starting point.
-- Final orientation approximately 5.6 degrees from the initial heading.
-
-Limitation:
-Movement uses fixed timings without sensor feedback, so small
-position and turning errors accumulate.
+This demo uses Webots' built-in Python controller API.
+No additional Python packages are required for Day 1.
