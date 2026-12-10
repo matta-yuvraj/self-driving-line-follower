@@ -1,24 +1,21 @@
-# Self-Driving Line Follower with ML
+## Day 1 — E-puck square movement
 
-A simulated robot project using Webots. I’ll first build a classical line follower with OpenCV and PID control, then train a neural network to predict steering and compare the two approaches.
+- Created a Webots world with an arena and an e-puck.
+- Connected a Python controller and configured Webots' Python path.
+- Implemented forward movement, turning, and automatic stopping.
+- Repeated four movement cycles to drive an approximate square.
+- Verified visually that the robot completes four sides and stops
+  after approximately 21 simulation seconds.
 
-## Planned tools
+Settings:
+- Wheel speed magnitude: 1.0 rad/s
+- Forward duration per side: 3.0 seconds
+- Turn duration: 2.25 seconds
 
-- Webots
-- Python
-- OpenCV, NumPy, and Matplotlib
-- TensorFlow/Keras
-- Google Colab for model training
+Observed result from one run:
+- Final position approximately 4.1 mm from the starting point.
+- Final orientation approximately 5.6 degrees from the initial heading.
 
-## Progress
-
-- [x] Confirmed Google Colab GPU runtime (Tesla T4)
-- [ ] Run a Webots sample world
-- [ ] Build the classical OpenCV/PID line follower
-- [ ] Collect labelled camera frames
-- [ ] Train and evaluate a steering model
-- [ ] Compare both approaches on unseen tracks
-
-## Weekly notes
-
-I’ll add a short update here as the project progresses.
+Limitation:
+Movement uses fixed timings without sensor feedback, so small
+position and turning errors accumulate.
