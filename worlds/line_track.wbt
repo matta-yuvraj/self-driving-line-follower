@@ -1,0 +1,51 @@
+#VRML_SIM R2027a utf8
+
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2027a/projects/objects/backgrounds/protos/TexturedBackground.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2027a/projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2027a/projects/objects/floors/protos/RectangleArena.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2027a/projects/robots/gctronic/e-puck/protos/E-puck.proto"
+
+WorldInfo {
+}
+Viewpoint {
+  orientation -0.5773502691896258 0.5773502691896258 0.5773502691896258 2.0944
+  position 4.225393815100453e-16 -3.8460739583264907e-16 0.7126103555043574
+}
+TexturedBackground {
+}
+TexturedBackgroundLight {
+    castShadows FALSE
+}
+RectangleArena {
+  floorSize 0.9 0.9
+  floorTileSize 0.9 0.9
+  floorAppearance PBRAppearance {
+    baseColorMap ImageTexture {
+      url [
+        "textures/loop_track.png"
+      ]
+    }
+    roughness 1
+    metalness 0
+  }
+  wallHeight 0.05
+}
+E-puck {
+  translation 0.22 0 0
+  rotation 0 0 1 1.5708
+  controller "camera_capture"
+  camera_width 160
+  camera_height 120
+  camera_rotation 0 1 0 0.3
+    turretSlot [
+    Camera {
+      translation 0.05 0 0.08
+      rotation 0 1 0 0.7854
+      name "track_camera"
+      fieldOfView 0.84
+      width 160
+      height 120
+      near 0.001
+    }
+    ]
+}
