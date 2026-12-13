@@ -33,7 +33,7 @@ RectangleArena {
 E-puck {
   translation 0.22 0 0
   rotation 0 0 1 1.5708
-  controller "camera_capture"
+  controller "line_follower"
   camera_width 160
   camera_height 120
   camera_rotation 0 1 0 0.3
