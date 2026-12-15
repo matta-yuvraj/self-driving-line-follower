@@ -47,3 +47,40 @@ At the bend, the centre was 72. An error of −8 pixels gives a correction of �
 - The preview came from a second live run. The controller saves it after five simulated seconds if the file is absent.
 
 A single row can give a misleading centre if multiple dark regions cross it. PID tuning and lap verification remain for Day 4.
+
+## Day 4 | Comparing steering controllers
+
+Open [worlds/pid_track.wbt](worlds/pid_track.wbt) in Webots R2027a. Use Python 3.13 with NumPy and opencv-python. Press Play. The original line_track.wbt still runs the Day 3 controller.
+
+The new controller uses the same camera, row 100, threshold 60 and base speed of 3 rad/s. It reads one frame every 32 ms. The camera controls steering. Supervisor coordinates are used only to check laps and log the path.
+
+To repeat a single lap, edit controllerArgs in the new world to read `[ "P" "1" ]`, substituting PD, PID or Tuned as needed. Reload the world before each run. The controller stops on a missing detection or after 60 seconds without a lap. A rerun replaces the CSV for that mode and lap count.
+
+| Mode | Kp / Ki / Kd | Time (s) | MAE (px) | RMSE (px) | Peak (px) | Straight / bend MAE (px) | Losses |
+|---|---|---:|---:|---:|---:|---:|---:|
+| P | .05 / 0 / 0 | 30.432 | 5.830 | 6.576 | 10 | 1.92 / 7.59 | 0 |
+| PD | .05 / 0 / .002 | 30.432 | 5.830 | 6.573 | 10 | 1.91 / 7.59 | 0 |
+| PID | .05 / .001 / .002 | 30.304 | 4.621 | 5.401 | 9 | 1.27 / 6.14 | 0 |
+| Tuned PID | .08 / .001 / .002 | 30.176 | 3.093 | 3.631 | 6.5 | 0.77 / 4.15 | 0 |
+
+Adding D barely changed the first lap. Adding I reduced the persistent error on the bends. With the peak still at 9 pixels, raising Kp to .08 brought it down to 6.5. These are single trials on one track. Further tests would be needed to tell whether D helps at the higher Kp.
+
+## Day 5 | Five consecutive laps
+
+[Watch the demo](results/demo.mp4) · [Download the simulation log](results/Tuned_5.csv)
+
+The default arguments are `[ "Tuned" "5" ]`. Each lap must pass the top, left and bottom checkpoints before crossing y = 0 northbound on the right straight. Steering memory stays intact between laps.
+
+| Lap | Seconds | MAE (px) | RMSE (px) | Peak (px) |
+|---|---:|---:|---:|---:|
+| 1 | 30.176 | 3.093 | 3.631 | 6.5 |
+| 2 | 29.984 | 2.477 | 2.889 | 5.5 |
+| 3 | 29.984 | 2.298 | 2.669 | 5 |
+| 4 | 29.984 | 2.297 | 2.670 | 5 |
+| 5 | 29.984 | 2.298 | 2.667 | 5 |
+
+All 4,691 frames had a detection. Total time was 150.112 simulation seconds. Across the run, MAE was 2.493 px and RMSE was 2.930 px. Error changed sign 13 times after excluding values within 1 pixel of zero. That count includes normal corrections at bends. Peak error settled at 5 px over the last three laps.
+
+Straight and bend labels use the robot's location (absolute y below 0.14 m for straights). The camera looks ahead, so these sections overlap visually. The video plays at 4x with recorded camera frames and a path drawn from the position log. A five-lap run saves the raw preview as results/camera.mp4.
+
+Run `python3 controllers/pid_driver/test_steering.py` for steering tests and `python3 results/check.py` to check the logs. The log checker expects the original 32 ms timestep.
