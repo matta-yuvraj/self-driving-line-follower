@@ -2,7 +2,9 @@ from pathlib import Path
 
 import numpy as np
 
-for path in sorted(Path(__file__).parent.glob('*.csv')):
+# Require all five baseline runs so missing logs cannot silently pass.
+for run in ('P_1', 'PD_1', 'PID_1', 'Tuned_1', 'Tuned_5'):
+    path = Path(__file__).parent / f'{run}.csv'
     data = np.loadtxt(path, delimiter=',', skiprows=1)
     lap, time, x, y, error, left, right = data.T
     assert np.isfinite(data).all()
