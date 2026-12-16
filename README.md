@@ -84,3 +84,23 @@ All 4,691 frames had a detection. Total time was 150.112 simulation seconds. Acr
 Straight and bend labels use the robot's location (absolute y below 0.14 m for straights). The camera looks ahead, so these sections overlap visually. The video plays at 4x with recorded camera frames and a path drawn from the position log. A five-lap run saves the raw preview as results/camera.mp4.
 
 Run `python3 controllers/pid_driver/test_steering.py` for steering tests and `python3 results/check.py` to check the logs. The log checker expects the original 32 ms timestep.
+
+### Week 1 demo walkthrough
+
+- **0–8 s** — Watch the camera view. The robot measures how far the line is from column 80. When the line moves left, the left wheel slows and the right wheel speeds up.
+- **8–23 s** — Follow the plotted path through the bends. The controller uses the current error, accumulated error and rate of change. Tuning cut first-lap mean absolute error by 47%, from 5.83 to 3.09 pixels.
+- **23–38 s** — Watch the final two laps. The robot kept the line in view for all 4,691 frames. This establishes a baseline on one loop. The next test is whether it can handle bends in both directions.
+
+See the [revision notes](week1_review.md) for a worked steering example and the Day 5 neural network reading.
+
+## Day 6 | Learning from the PID controller
+
+[5,000 camera frames](data/loop/frames.zip) · [Steering labels](data/loop/labels.csv) · [Collector](controllers/collect_loop/collect_loop.py)
+
+Open [collect_loop.wbt](worlds/collect_loop.wbt) in Webots R2027a and run from time zero in Fast mode. Use the same Python environment as Day 4. The robot pauses after saving 5,000 samples at 32 ms intervals. A complete run replaces both files under `data/loop`. The Week 1 logs stay separate.
+
+Each CSV image name matches a 160 × 120 colour PNG inside the ZIP. The input has no tracker overlays. The target is the same step's steering command in rad/s, calculated as `(left - right) / 2`. Negative means left. For example, frame 00000 has wheel speeds 2.919968 and 3.080032, giving −0.080032. Use only the image as model input. The other columns are for auditing and grouping samples.
+
+Run `python3 controllers/collect_loop/check_loop.py` from the project root with the ZIP intact. The checker decoded 5,000 distinct images, detected the line and reproduced every wheel command and steering label over 160 seconds.
+
+The loop mostly turns left. At a threshold of ±0.05 rad/s, 4,671 commands turned left, 329 were near zero and none exceeded the right-turn threshold. Day 7 needs right turns and S-bends. Keep adjacent frames together when splitting data and evaluate on a separate track to avoid overestimating accuracy.
