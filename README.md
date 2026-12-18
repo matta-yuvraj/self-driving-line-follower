@@ -104,3 +104,34 @@ Each CSV image name matches a 160 × 120 colour PNG inside the ZIP. The input ha
 Run `python3 controllers/collect_loop/check_loop.py` from the project root with the ZIP intact. The checker decoded 5,000 distinct images, detected the line and reproduced every wheel command and steering label over 160 seconds.
 
 The loop mostly turns left. At a threshold of ±0.05 rad/s, 4,671 commands turned left, 329 were near zero and none exceeded the right-turn threshold. Day 7 needs right turns and S-bends. Keep adjacent frames together when splitting data and evaluate on a separate track to avoid overestimating accuracy.
+
+## Day 7 | Three tracks and 15,000 labelled frames
+
+Run [sharp.wbt](worlds/sharp.wbt) in Fast mode from time zero. After 5,000 frames the collector loads [sbend.wbt](worlds/sbend.wbt) and records another 5,000. Both run clockwise to add right turns. Each completed run replaces that track’s ZIP and CSV. The original loop stays separate. To rebuild the worlds and textures, run `python3 ml/tracks.py`.
+
+| Track | Left | Within ±0.05 rad/s | Right |
+|---|---:|---:|---:|
+| [Loop](data/loop) | 4,671 | 329 | 0 |
+| [Sharp corners](data/sharp) | 1 | 144 | 4,855 |
+| [S-bends](data/sbend) | 676 | 358 | 3,966 |
+| Total | 5,348 | 831 | 8,821 |
+
+![Histogram of PID steering commands by track](ml/steering.png)
+
+The training tracks together have 4,672 left and 4,855 right commands. Small corrections are underrepresented. Four S-bend startup commands exceed 1 rad/s, including one saturated wheel command. The histogram groups them in the last bin. The CSV and validation retain the original values. Identify a sample by track and filename together.
+
+## Day 8 | First steering CNN
+
+[Open the notebook in Colab](https://colab.research.google.com/github/matta-yuvraj/self-driving-line-follower/blob/main/ml/day8.ipynb) · [Model](ml/steering.keras) · [Training history](ml/history.csv) · [Predictions](ml/validation.csv)
+
+For a local run, install tensorflow, numpy, matplotlib and opencv-python and run `python3 ml/train.py` from the repository root. This regenerates the model, plot, metrics and CSV files. The reference run used Python 3.13 and TensorFlow 2.22.0 with seed 78. Results can vary by runtime.
+
+The script decoded 15,000 distinct images and reproduced every PID label. It trained on 10,000 loop and sharp-corner frames. All 5,000 S-bend frames were held out for validation, with no identical resized inputs across the split. Each input is a 40 × 30 grayscale frame resized using area interpolation. The model scales pixels by 1/255, applies two convolution and pooling stages and predicts a single steering correction. Only images enter the network.
+
+| S-bend validation | MAE (rad/s) | RMSE (rad/s) |
+|---|---:|---:|
+| Always zero | 0.3552 | 0.4205 |
+| Training mean | 0.3576 | 0.4231 |
+| CNN | 0.0971 | 0.1424 |
+
+With Adam and batches of 64, validation MSE was lowest at epoch 1 of 10. Training error kept falling while validation error rose, suggesting overfitting. The saved model is the first checkpoint, reloaded to generate the predictions. This is offline validation. A fresh track is still needed for final driving tests.
