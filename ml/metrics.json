@@ -1,0 +1,24 @@
+{
+  "tensorflow": "2.22.0",
+  "train": [
+    "loop",
+    "sharp"
+  ],
+  "validation": "sbend",
+  "training_frames": 10000,
+  "validation_frames": 5000,
+  "parameters": 25889,
+  "best_epoch": 1,
+  "cnn": {
+    "mae": 0.09705398231744766,
+    "rmse": 0.14237266778945923
+  },
+  "zero": {
+    "mae": 0.35521790385246277,
+    "rmse": 0.4204707145690918
+  },
+  "train_mean": {
+    "mae": 0.3575594127178192,
+    "rmse": 0.4230811297893524
+  }
+}
